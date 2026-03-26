@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejercicio: Mi Lista de Compras Interactiva</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Fira+Code:wght@400;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #1B1F3B;
+      --bg-mid: #252A4A;
+      --bg-card: #2E3459;
+      --accent-green: #4ADE80;
+      --accent-emerald: #34D399;
+      --accent-red: #F87171;
+      --accent-amber: #FBBF24;
+      --accent-sky: #38BDF8;
+      --text-main: #E8EAF6;
+      --text-muted: #9198C4;
+      --text-dim: #6B72A8;
+      --html-color: #E34F26;
+      --css-color: #2965F1;
+      --js-color: #F7DF1E;
+      --border-subtle: rgba(255,255,255,0.06);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      padding: 2.2rem 1rem 1.8rem;
+      background: linear-gradient(180deg, rgba(74,222,128,0.06) 0%, transparent 100%);
+      position: relative;
+    }
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-green);
+    }
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.3rem;
+    }
+    .tech-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+    .tech-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+    .pill-html { background: var(--html-color); color: #fff; }
+    .pill-css  { background: var(--css-color); color: #fff; }
+    .pill-js   { background: #323330; color: var(--js-color); }
+
+    /* ===== LAYOUT ===== */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2rem;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    /* ===== PREVIEW PANEL ===== */
+    .panel {
+      background: var(--bg-mid);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+    .panel-header .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .panel-body {
+      padding: 1.5rem;
+    }
+
+    /* ===== THE ACTUAL APP (PREVIEW) ===== */
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .app-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    /* Input row */
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .input-row input {
+      flex: 1;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus {
+      border-color: var(--accent-green);
+    }
+    .input-row input::placeholder {
+      color: var(--text-dim);
+    }
+    .input-row select {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem 0.6rem;
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .btn-add {
+      background: var(--accent-green);
+      color: var(--bg-deep);
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: var(--accent-emerald); }
+    .btn-add:active { transform: scale(0.96); }
+
+    /* Shopping list (UL) */
+    .shopping-list {
+      list-style: none;
+      margin-bottom: 1.2rem;
+    }
+    .shopping-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      margin-bottom: 0.35rem;
+      background: var(--bg-card);
+      transition: background 0.2s, opacity 0.3s;
+      animation: slide-in 0.25s ease-out;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .shopping-list li.bought {
+      opacity: 0.5;
+    }
+    .shopping-list li.bought .item-name {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+    .item-check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--text-dim);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .item-check:hover { border-color: var(--accent-green); }
+    .item-check.checked {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+    .item-check.checked::after {
+      content: '✓';
+      font-size: 0.7rem;
+      color: var(--bg-deep);
+      font-weight: 700;
+    }
+    .item-name {
+      flex: 1;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    .item-cat {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+    }
+    .item-delete {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 0.2rem;
+      transition: color 0.2s;
+    }
+    .item-delete:hover { color: var(--accent-red); }
+
+    .empty-msg {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    /* Summary table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .summary-table thead th {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      border-bottom: 2px solid var(--accent-green);
+    }
+    .summary-table thead th:last-child { text-align: right; }
+    .summary-table tbody td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .summary-table tbody td:last-child {
+      text-align: right;
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .summary-table tfoot td {
+      padding: 0.55rem 0.6rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      border-top: 2px solid var(--accent-green);
+    }
+    .summary-table tfoot td:last-child {
+      text-align: right;
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* ===== CODE PANEL ===== */
+    .code-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 1rem;
+      padding-top: 0.5rem;
+    }
+    .code-tab {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: var(--text-dim);
+    }
+    .code-tab:hover { color: var(--text-muted); }
+    .code-tab.active { color: #fff; }
+    .code-tab[data-lang="html"].active { background: var(--html-color); }
+    .code-tab[data-lang="css"].active  { background: var(--css-color); }
+    .code-tab[data-lang="js"].active   { background: #323330; color: var(--js-color); }
+
+    .code-area {
+      background: var(--bg-deep);
+      margin: 0 1rem 1rem;
+      border-radius: 0 8px 8px 8px;
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .code-area::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .code-area.show-html::before { background: var(--html-color); }
+    .code-area.show-css::before  { background: var(--css-color); }
+    .code-area.show-js::before   { background: var(--js-color); }
+
+    .code-block {
+      display: none;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.73rem;
+      line-height: 1.65;
+      white-space: pre;
+      overflow-x: auto;
+      color: #CDD6F4;
+    }
+    .code-block.active { display: block; }
+
+    .tag  { color: #89B4FA; }
+    .attr { color: #89DCEB; }
+    .str  { color: #A6E3A1; }
+    .prop { color: #F9E2AF; }
+    .val  { color: #F38BA8; }
+    .cmt  { color: #6C7086; font-style: italic; }
+    .kw   { color: #CBA6F7; }
+    .fn   { color: #89DCEB; }
+    .num  { color: #FAB387; }
+
+    /* ===== EXPLANATION CARDS ===== */
+    .explanations {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .exp-card {
+      background: var(--bg-mid);
+      border-radius: 12px;
+      padding: 1.1rem;
+      border-left: 3px solid;
+      transition: transform 0.2s;
+    }
+    .exp-card:hover { transform: translateY(-2px); }
+    .exp-card.html-c { border-color: var(--html-color); }
+    .exp-card.css-c  { border-color: var(--css-color); }
+    .exp-card.js-c   { border-color: var(--js-color); }
+    .exp-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .exp-card.html-c h3 { color: var(--html-color); }
+    .exp-card.css-c h3  { color: var(--css-color); }
+    .exp-card.js-c h3   { color: var(--js-color); }
+    .exp-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .exp-card code {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      background: var(--bg-deep);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      color: var(--accent-sky);
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .explanations { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Ejercicio: Lista de Compras Interactiva</h1>
+    <p>Practica tablas <code>&lt;table&gt;</code> y listas <code>&lt;ul&gt;</code> con HTML, CSS y JavaScript</p>
+    <div class="tech-row">
+      <span class="tech-pill pill-html">&lt;table&gt; &lt;ul&gt;</span>
+      <span class="tech-pill pill-css">flexbox grid</span>
+      <span class="tech-pill pill-js">DOM events</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid-main">
+
+      <!-- ===== PREVIEW ===== -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="dot"></span>
+          Vista previa en vivo
+        </div>
+        <div class="panel-body">
+          <div class="app-title">🛒 Mi Lista de Compras</div>
+          <div class="app-subtitle">Agrega productos, márcalos como comprados y revisa el resumen</div>
+
+          <div class="input-row">
+            <input type="text" id="input-item" placeholder="Nombre del producto...">
+            <select id="select-cat">
+              <option value="Fruta">🍎 Fruta</option>
+              <option value="Verdura">🥦 Verdura</option>
+              <option value="Lácteo">🧀 Lácteo</option>
+              <option value="Carne">🥩 Carne</option>
+              <option value="Otro">📦 Otro</option>
+            </select>
+            <button class="btn-add" id="btn-add">+ Agregar</button>
+          </div>
+
+          <!-- Lista desordenada (UL) -->
+          <ul class="shopping-list" id="shopping-list">
+            <li class="empty-msg" id="empty-msg">La lista está vacía. ¡Agrega algo!</li>
+          </ul>
+
+          <!-- Tabla resumen -->
+          <table class="summary-table" id="summary-table">
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody id="summary-body">
+              <tr><td colspan="2" style="text-align:center; color:var(--text-dim); font-style:italic; padding:0.8rem;">Sin productos aún</td></tr>
+            </tbody>
+            <tfoot id="summary-foot" style="display:none;">
+              <tr>
+                <td>Total</td>
+                <td id="total-count">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== CODE PANEL ===== -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="dot" style="background: var(--accent-sky);"></span>
+          Código fuente
+        </div>
+
+        <div class="code-tabs">
+          <button class="code-tab active" data-lang="html">index.html</button>
+          <button class="code-tab" data-lang="css">estilos.css</button>
+          <button class="code-tab" data-lang="js">app.js</button>
+        </div>
+
+        <div class="code-area show-html">
+
+          <!-- HTML -->
+          <div class="code-block active" id="code-html"><span class="cmt">&lt;!-- index.html --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"es"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span>
+        <span class="attr">href</span>=<span class="str">"estilos.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>🛒 Mi Lista de Compras<span class="tag">&lt;/h1&gt;</span>
+
+  <span class="cmt">&lt;!-- Formulario de entrada --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"input-row"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"text"</span> <span class="attr">id</span>=<span class="str">"input-item"</span>
+      <span class="attr">placeholder</span>=<span class="str">"Producto..."</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;select</span> <span class="attr">id</span>=<span class="str">"select-cat"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"Fruta"</span><span class="tag">&gt;</span>🍎 Fruta<span class="tag">&lt;/option&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"Verdura"</span><span class="tag">&gt;</span>🥦 Verdura<span class="tag">&lt;/option&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"Lácteo"</span><span class="tag">&gt;</span>🧀 Lácteo<span class="tag">&lt;/option&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"Otro"</span><span class="tag">&gt;</span>📦 Otro<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;/select&gt;</span>
+    <span class="tag">&lt;button</span> <span class="attr">id</span>=<span class="str">"btn-add"</span><span class="tag">&gt;</span>+ Agregar<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="cmt">&lt;!-- Lista desordenada --&gt;</span>
+  <span class="tag">&lt;ul</span> <span class="attr">id</span>=<span class="str">"shopping-list"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;/ul&gt;</span>
+
+  <span class="cmt">&lt;!-- Tabla resumen --&gt;</span>
+  <span class="tag">&lt;table</span> <span class="attr">id</span>=<span class="str">"summary-table"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;thead&gt;</span>
+      <span class="tag">&lt;tr&gt;</span>
+        <span class="tag">&lt;th&gt;</span>Categoría<span class="tag">&lt;/th&gt;</span>
+        <span class="tag">&lt;th&gt;</span>Cantidad<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;/thead&gt;</span>
+    <span class="tag">&lt;tbody</span> <span class="attr">id</span>=<span class="str">"summary-body"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;/tbody&gt;</span>
+    <span class="tag">&lt;tfoot&gt;</span>
+      <span class="tag">&lt;tr&gt;</span>
+        <span class="tag">&lt;td&gt;</span>Total<span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;td</span> <span class="attr">id</span>=<span class="str">"total-count"</span><span class="tag">&gt;</span>0<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;/tfoot&gt;</span>
+  <span class="tag">&lt;/table&gt;</span>
+
+  <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></div>
+
+          <!-- CSS -->
+          <div class="code-block" id="code-css"><span class="cmt">/* estilos.css */</span>
+
+<span class="tag">body</span> {
+  <span class="prop">font-family</span>: <span class="val">sans-serif</span>;
+  <span class="prop">background</span>: <span class="val">#1B1F3B</span>;
+  <span class="prop">color</span>: <span class="val">#E8EAF6</span>;
+  <span class="prop">max-width</span>: <span class="num">500px</span>;
+  <span class="prop">margin</span>: <span class="num">2rem</span> <span class="val">auto</span>;
+  <span class="prop">padding</span>: <span class="num">0 1rem</span>;
+}
+
+<span class="cmt">/* === Lista desordenada === */</span>
+<span class="tag">ul</span> {
+  <span class="prop">list-style</span>: <span class="val">none</span>;
+  <span class="prop">padding</span>: <span class="num">0</span>;
+}
+<span class="tag">ul li</span> {
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">align-items</span>: <span class="val">center</span>;
+  <span class="prop">gap</span>: <span class="num">0.6rem</span>;
+  <span class="prop">padding</span>: <span class="num">0.5rem 0.7rem</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">0.3rem</span>;
+  <span class="prop">background</span>: <span class="val">#2E3459</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+}
+<span class="tag">li.bought</span> {
+  <span class="prop">opacity</span>: <span class="num">0.5</span>;
+  <span class="prop">text-decoration</span>: <span class="val">line-through</span>;
+}
+
+<span class="cmt">/* === Tabla resumen === */</span>
+<span class="tag">table</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>;
+  <span class="prop">border-collapse</span>: <span class="val">collapse</span>;
+  <span class="prop">margin-top</span>: <span class="num">1rem</span>;
+}
+<span class="tag">th</span> {
+  <span class="prop">text-align</span>: <span class="val">left</span>;
+  <span class="prop">padding</span>: <span class="num">0.5rem</span>;
+  <span class="prop">border-bottom</span>: <span class="num">2px</span> <span class="val">solid</span> <span class="val">#4ADE80</span>;
+  <span class="prop">color</span>: <span class="val">#6B72A8</span>;
+  <span class="prop">font-size</span>: <span class="num">0.8rem</span>;
+}
+<span class="tag">td</span> {
+  <span class="prop">padding</span>: <span class="num">0.4rem 0.5rem</span>;
+  <span class="prop">border-bottom</span>: <span class="num">1px</span> <span class="val">solid</span>
+    <span class="val">rgba(255,255,255,0.06)</span>;
+}
+<span class="tag">tfoot td</span> {
+  <span class="prop">font-weight</span>: <span class="val">bold</span>;
+  <span class="prop">color</span>: <span class="val">#4ADE80</span>;
+  <span class="prop">border-top</span>: <span class="num">2px</span> <span class="val">solid</span> <span class="val">#4ADE80</span>;
+}
+
+<span class="cmt">/* === Botón y entrada === */</span>
+<span class="tag">button</span> {
+  <span class="prop">background</span>: <span class="val">#4ADE80</span>;
+  <span class="prop">color</span>: <span class="val">#1B1F3B</span>;
+  <span class="prop">border</span>: <span class="val">none</span>;
+  <span class="prop">padding</span>: <span class="num">0.5rem 1rem</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop">font-weight</span>: <span class="val">bold</span>;
+  <span class="prop">cursor</span>: <span class="val">pointer</span>;
+}</div>
+
+          <!-- JS -->
+          <div class="code-block" id="code-js"><span class="cmt">// app.js</span>
+
+<span class="cmt">// 1. Seleccionar elementos del DOM</span>
+<span class="kw">const</span> btnAdd = <span class="fn">document</span>
+  .<span class="fn">getElementById</span>(<span class="str">"btn-add"</span>);
+<span class="kw">const</span> input = <span class="fn">document</span>
+  .<span class="fn">getElementById</span>(<span class="str">"input-item"</span>);
+<span class="kw">const</span> select = <span class="fn">document</span>
+  .<span class="fn">getElementById</span>(<span class="str">"select-cat"</span>);
+<span class="kw">const</span> lista = <span class="fn">document</span>
+  .<span class="fn">getElementById</span>(<span class="str">"shopping-list"</span>);
+
+<span class="cmt">// 2. Array para guardar productos</span>
+<span class="kw">let</span> productos = [];
+
+<span class="cmt">// 3. Función para agregar producto</span>
+btnAdd.<span class="fn">addEventListener</span>(<span class="str">"click"</span>,
+  <span class="kw">function</span>() {
+    <span class="kw">const</span> nombre = input.<span class="prop">value</span>.<span class="fn">trim</span>();
+    <span class="kw">if</span> (nombre === <span class="str">""</span>) <span class="kw">return</span>;
+
+    <span class="cmt">// Agregar al array</span>
+    productos.<span class="fn">push</span>({
+      <span class="prop">nombre</span>: nombre,
+      <span class="prop">categoria</span>: select.<span class="prop">value</span>,
+      <span class="prop">comprado</span>: <span class="kw">false</span>
+    });
+
+    input.<span class="prop">value</span> = <span class="str">""</span>;
+    <span class="fn">renderLista</span>();
+    <span class="fn">renderTabla</span>();
+  }
+);
+
+<span class="cmt">// 4. Crear elementos &lt;li&gt; dinámicos</span>
+<span class="kw">function</span> <span class="fn">renderLista</span>() {
+  lista.<span class="prop">innerHTML</span> = <span class="str">""</span>;
+  productos.<span class="fn">forEach</span>(<span class="kw">function</span>(p, i) {
+    <span class="kw">const</span> li = <span class="fn">document</span>
+      .<span class="fn">createElement</span>(<span class="str">"li"</span>);
+    <span class="kw">if</span> (p.<span class="prop">comprado</span>)
+      li.<span class="prop">className</span> = <span class="str">"bought"</span>;
+
+    li.<span class="prop">textContent</span> = p.<span class="prop">nombre</span>;
+    li.<span class="fn">addEventListener</span>(<span class="str">"click"</span>,
+      <span class="kw">function</span>() {
+        p.<span class="prop">comprado</span> = !p.<span class="prop">comprado</span>;
+        <span class="fn">renderLista</span>();
+        <span class="fn">renderTabla</span>();
+      });
+    lista.<span class="fn">appendChild</span>(li);
+  });
+}
+
+<span class="cmt">// 5. Actualizar la tabla resumen</span>
+<span class="kw">function</span> <span class="fn">renderTabla</span>() {
+  <span class="kw">const</span> tbody = <span class="fn">document</span>
+    .<span class="fn">getElementById</span>(<span class="str">"summary-body"</span>);
+  <span class="kw">const</span> conteo = {};
+
+  productos.<span class="fn">forEach</span>(<span class="kw">function</span>(p) {
+    <span class="kw">if</span> (!conteo[p.<span class="prop">categoria</span>])
+      conteo[p.<span class="prop">categoria</span>] = <span class="num">0</span>;
+    conteo[p.<span class="prop">categoria</span>]++;
+  });
+
+  tbody.<span class="prop">innerHTML</span> = <span class="str">""</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> cat <span class="kw">in</span> conteo) {
+    <span class="kw">const</span> tr = <span class="fn">document</span>
+      .<span class="fn">createElement</span>(<span class="str">"tr"</span>);
+    tr.<span class="prop">innerHTML</span> =
+      <span class="str">`&lt;td&gt;${cat}&lt;/td&gt;`</span> +
+      <span class="str">`&lt;td&gt;${conteo[cat]}&lt;/td&gt;`</span>;
+    tbody.<span class="fn">appendChild</span>(tr);
+  }
+
+  <span class="fn">document</span>.<span class="fn">getElementById</span>(
+    <span class="str">"total-count"</span>
+  ).<span class="prop">textContent</span> = productos.<span class="prop">length</span>;
+}</div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== EXPLANATIONS ===== -->
+    <div class="explanations">
+      <div class="exp-card html-c">
+        <h3>🧱 HTML — Estructura</h3>
+        <p>Usa <code>&lt;ul&gt;</code> para la lista de compras y <code>&lt;table&gt;</code> con <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code> y <code>&lt;tfoot&gt;</code> para el resumen por categoría. También usa <code>&lt;input&gt;</code> y <code>&lt;select&gt;</code> para capturar datos del usuario.</p>
+      </div>
+      <div class="exp-card css-c">
+        <h3>🎨 CSS — Estilo</h3>
+        <p>Elimina los bullets por defecto con <code>list-style: none</code>, estiliza cada <code>&lt;li&gt;</code> como tarjeta con flexbox, y formatea la tabla con <code>border-collapse</code> y bordes sutiles. La clase <code>.bought</code> aplica opacidad y tachado.</p>
+      </div>
+      <div class="exp-card js-c">
+        <h3>⚡ JS — Comportamiento</h3>
+        <p>Maneja un array de productos. Al hacer clic en "Agregar", usa <code>push()</code> para añadir al array, luego <code>createElement()</code> genera los <code>&lt;li&gt;</code> y <code>&lt;tr&gt;</code> dinámicamente. Al clic en un item, alterna su estado con <code>comprado = !comprado</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Material de apoyo — Ejercicio 2: Tablas y Listas con HTML, CSS y JavaScript
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // === TAB SWITCHING ===
+    const tabs = document.querySelectorAll('.code-tab');
+    const codeBlocks = document.querySelectorAll('.code-block');
+    const codeArea = document.querySelector('.code-area');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const lang = tab.dataset.lang;
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        codeBlocks.forEach(b => b.classList.remove('active'));
+        document.getElementById('code-' + lang).classList.add('active');
+        codeArea.className = 'code-area show-' + lang;
+      });
+    });
+
+    // === SHOPPING LIST APP ===
+    const btnAdd = document.getElementById('btn-add');
+    const inputItem = document.getElementById('input-item');
+    const selectCat = document.getElementById('select-cat');
+    const shoppingList = document.getElementById('shopping-list');
+    const summaryBody = document.getElementById('summary-body');
+    const summaryFoot = document.getElementById('summary-foot');
+    const totalCount = document.getElementById('total-count');
+    const emptyMsg = document.getElementById('empty-msg');
+
+    let productos = [];
+
+    function renderList() {
+      // Clear except empty message
+      shoppingList.innerHTML = '';
+
+      if (productos.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'empty-msg';
+        emptyLi.id = 'empty-msg';
+        emptyLi.textContent = 'La lista está vacía. ¡Agrega algo!';
+        shoppingList.appendChild(emptyLi);
+        return;
+      }
+
+      productos.forEach((p, i) => {
+        const li = document.createElement('li');
+        if (p.comprado) li.classList.add('bought');
+
+        // Check circle
+        const check = document.createElement('div');
+        check.className = 'item-check' + (p.comprado ? ' checked' : '');
+        check.addEventListener('click', () => {
+          p.comprado = !p.comprado;
+          renderList();
+          renderTable();
+        });
+
+        // Name
+        const name = document.createElement('span');
+        name.className = 'item-name';
+        name.textContent = p.nombre;
+
+        // Category badge
+        const cat = document.createElement('span');
+        cat.className = 'item-cat';
+        cat.textContent = p.categoria;
+
+        // Delete button
+        const del = document.createElement('button');
+        del.className = 'item-delete';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          productos.splice(i, 1);
+          renderList();
+          renderTable();
+        });
+
+        li.appendChild(check);
+        li.appendChild(name);
+        li.appendChild(cat);
+        li.appendChild(del);
+        shoppingList.appendChild(li);
+      });
+    }
+
+    function renderTable() {
+      const conteo = {};
+      productos.forEach(p => {
+        if (!conteo[p.categoria]) conteo[p.categoria] = 0;
+        conteo[p.categoria]++;
+      });
+
+      summaryBody.innerHTML = '';
+
+      const cats = Object.keys(conteo);
+      if (cats.length === 0) {
+        summaryBody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--text-dim); font-style:italic; padding:0.8rem;">Sin productos aún</td></tr>';
+        summaryFoot.style.display = 'none';
+        return;
+      }
+
+      cats.forEach(cat => {
+        const tr = document.createElement('tr');
+        const emojis = { Fruta: '🍎', Verdura: '🥦', Lácteo: '🧀', Carne: '🥩', Otro: '📦' };
+        tr.innerHTML = `<td>${emojis[cat] || '📦'} ${cat}</td><td>${conteo[cat]}</td>`;
+        summaryBody.appendChild(tr);
+      });
+
+      summaryFoot.style.display = '';
+      totalCount.textContent = productos.length;
+    }
+
+    // Add item
+    function addItem() {
+      const nombre = inputItem.value.trim();
+      if (!nombre) {
+        inputItem.style.borderColor = 'var(--accent-red)';
+        setTimeout(() => inputItem.style.borderColor = '', 800);
+        return;
+      }
+
+      productos.push({
+        nombre,
+        categoria: selectCat.value,
+        comprado: false
+      });
+
+      inputItem.value = '';
+      inputItem.focus();
+      renderList();
+      renderTable();
+    }
+
+    btnAdd.addEventListener('click', addItem);
+    inputItem.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addItem();
+    });
+  </script>
+</body>
+</html>
